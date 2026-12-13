@@ -29,7 +29,7 @@ const todos = [
 ];
 let nextId = 2;
 app.get("/", (req, res) => {
-  res.json({ message: "Todo API is running" });
+  res.json({ message: "Todo API  is running" });
 });
 app.get("/todos", (req, res) => {
   const { done } = req.query;
