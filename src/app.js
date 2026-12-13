@@ -14,7 +14,29 @@ app.get("/",(req,res) => {
     res.json({message: "Todo app is running"});
 });
 app.get("/todos", (req, res) => {
-    res.json(todos);
+  const { done } = req.query;
+
+  // If no filter is provided, return all todos
+  if (done === undefined) {
+    return res.json(todos);
+  }
+
+  // Validate query parameter
+  if (done !== "true" && done !== "false") {
+    return res.status(400).json({
+      error: "done must be true or false"
+    });
+  }
+
+  // Convert string to boolean
+  const isDone = done === "true";
+
+  // Filter todos
+  const filteredTodos = todos.filter((todo) => {
+    return todo.done === isDone;
+  });
+
+  res.json(filteredTodos);
 });
 app.get("/todos/:id",(req, res) => {
     const id = Number(req.params.id);
