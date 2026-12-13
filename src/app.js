@@ -1,17 +1,35 @@
 import express from "express";
 const app = express();
-  const PORT = process.env.PORT || 3000;
-  
+const PORT = process.env.PORT || 3000;
+
+// 1. JSON middleware
 app.use(express.json());
 
-const todos =[{
-    id:1,
-    title:"Learn Express",
-    done: false
-}];
-let nextId =2; 
-app.get("/",(req,res) => {
-    res.json({message: "Todo app is running"});
+// 2. Logger middleware
+app.use((req, res, next) => {
+  const startTime = Date.now();
+
+  res.on("finish", () => {
+    const duration = Date.now() - startTime;
+
+    console.log(
+      `${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`,
+    );
+  });
+
+  next();
+});
+
+const todos = [
+  {
+    id: 1,
+    title: "Learn Express",
+    done: false,
+  },
+];
+let nextId = 2;
+app.get("/", (req, res) => {
+  res.json({ message: "Todo API is running" });
 });
 app.get("/todos", (req, res) => {
   const { done } = req.query;
@@ -24,7 +42,7 @@ app.get("/todos", (req, res) => {
   // Validate query parameter
   if (done !== "true" && done !== "false") {
     return res.status(400).json({
-      error: "done must be true or false"
+      error: "done must be true or false",
     });
   }
 
@@ -38,18 +56,17 @@ app.get("/todos", (req, res) => {
 
   res.json(filteredTodos);
 });
-app.get("/todos/:id",(req, res) => {
-    const id = Number(req.params.id);
-    const todo =todos.find((todo) =>todo.id === id);
+app.get("/todos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const todo = todos.find((todo) => todo.id === id);
 
-    if(!todo){
-        return res.status(404).json({
-            error:"Todo not found"
-        });
-    }
-    res.json(todo);
+  if (!todo) {
+    return res.status(404).json({
+      error: "Todo not found",
+    });
+  }
+  res.json(todo);
 });
-
 
 app.post("/todos", (req, res) => {
   const { title } = req.body;
@@ -57,14 +74,14 @@ app.post("/todos", (req, res) => {
   // Check whether title exists and is a string
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({
-      error: "title is required"
+      error: "title is required",
     });
   }
 
   // Check minimum title length
   if (title.trim().length < 3) {
     return res.status(400).json({
-      error: "title must be at least 3 characters"
+      error: "title must be at least 3 characters",
     });
   }
 
@@ -72,7 +89,7 @@ app.post("/todos", (req, res) => {
   const newTodo = {
     id: nextId,
     title: title.trim(),
-    done: false
+    done: false,
   };
 
   // Add it to our array
@@ -93,7 +110,7 @@ app.patch("/todos/:id", (req, res) => {
   // Check whether the todo exists
   if (!todo) {
     return res.status(404).json({
-      error: "Todo not found"
+      error: "Todo not found",
     });
   }
 
@@ -103,13 +120,13 @@ app.patch("/todos/:id", (req, res) => {
   if (title !== undefined) {
     if (typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
-        error: "title is required"
+        error: "title is required",
       });
     }
 
     if (title.trim().length < 3) {
       return res.status(400).json({
-        error: "title must be at least 3 characters"
+        error: "title must be at least 3 characters",
       });
     }
 
@@ -120,7 +137,7 @@ app.patch("/todos/:id", (req, res) => {
   if (done !== undefined) {
     if (typeof done !== "boolean") {
       return res.status(400).json({
-        error: "done must be true or false"
+        error: "done must be true or false",
       });
     }
 
