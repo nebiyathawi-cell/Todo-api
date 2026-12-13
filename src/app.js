@@ -62,7 +62,51 @@ app.post("/todos", (req, res) => {
   // Send the created todo
   res.status(201).json(newTodo);
 });
+app.patch("/todos/:id", (req, res) => {
+  const id = Number(req.params.id);
 
+  // Find the todo
+  const todo = todos.find((todo) => todo.id === id);
+
+  // Check whether the todo exists
+  if (!todo) {
+    return res.status(404).json({
+      error: "Todo not found"
+    });
+  }
+
+  const { title, done } = req.body;
+
+  // Validate title if provided
+  if (title !== undefined) {
+    if (typeof title !== "string" || !title.trim()) {
+      return res.status(400).json({
+        error: "title is required"
+      });
+    }
+
+    if (title.trim().length < 3) {
+      return res.status(400).json({
+        error: "title must be at least 3 characters"
+      });
+    }
+
+    todo.title = title.trim();
+  }
+
+  // Validate done if provided
+  if (done !== undefined) {
+    if (typeof done !== "boolean") {
+      return res.status(400).json({
+        error: "done must be true or false"
+      });
+    }
+
+    todo.done = done;
+  }
+
+  res.json(todo);
+});
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
